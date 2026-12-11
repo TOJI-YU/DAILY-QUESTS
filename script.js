@@ -1,4 +1,6 @@
-var DB_URL = "https://googleapis.com";
+var PROJECT_ID = "daily-quests-cde54";
+var DB_URL = "https://" + "https://googleapis.com" + PROJECT_ID + "/databases/(default)/documents/users/main_user";
+
 
 var K='fit-v1',XPD=100,PER=300;
 function today(){return new Date().toISOString().slice(0,10)}
