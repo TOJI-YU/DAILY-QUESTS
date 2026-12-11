@@ -2,7 +2,7 @@ var DB_URL = "https://googleapis.com";
 
 var K='fit-v1',XPD=100,PER=300;
 function today(){return new Date().toISOString().slice(0,10)}
-var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4,v:2};
+var S={tasks:[],pts:[0],days:{},xp:0,date:today(),counted:false,nid:1,v:2};
 
 try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(!S.start)S.start=Object.keys(S.days).sort()[0]||today();
