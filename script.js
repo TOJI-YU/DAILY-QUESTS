@@ -1,13 +1,47 @@
+var DB_URL = "https://googleapis.com";
+
 var K='fit-v1',XPD=100,PER=300;
 function today(){return new Date().toISOString().slice(0,10)}
-var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4};
+var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4,v:2};
+
 try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-if(!S.v){S.tasks=[];S.counted=false;S.v=2}
 if(!S.start)S.start=Object.keys(S.days).sort()[0]||today();
 if(S.date!==today()){S.tasks.forEach(function(x){x.d=false});S.date=today();S.counted=false}
+
 var $=function(i){return document.getElementById(i)};
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+
+function save(){
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  fetch(DB_URL, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        payload: { stringValue: JSON.stringify(S) }
+      }
+    })
+  }).catch(function(e){ console.error("خطأ في الحفظ:", e); });
+}
+
+function loadFromCloud(){
+  fetch(DB_URL)
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(data){
+      if(data && data.fields && data.fields.payload && data.fields.payload.stringValue){
+        S = Object.assign(S, JSON.parse(data.fields.payload.stringValue));
+        if(!S.start)S.start=Object.keys(S.days).sort()[0]||today();
+        if(S.date!==today()){S.tasks.forEach(function(x){x.d=false});S.date=today();S.counted=false;save();}
+        try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+        render();
+      } else {
+        save();
+      }
+    })
+    .catch(function(e){ console.error("خطأ في التحميل:", e); });
+}
+
 function toast(m){$('toast').textContent=m}
+
 function check(){
  var all=S.tasks.length&&S.tasks.every(function(x){return x.d});
  if(!all&&S.counted){S.counted=false;delete S.days[today()];S.xp=Math.max(0,S.xp-XPD);toast('رجع اليوم غير مكتمل')}
@@ -16,6 +50,7 @@ function check(){
   toast('أحسنت! أكملت تمارين اليوم +'+XPD+' XP');
  }
 }
+
 function render(){
  var l=$('list');l.innerHTML='';
  S.tasks.forEach(function(x){
@@ -37,6 +72,7 @@ function render(){
  $('lnote').textContent='باقي '+(PER-into)+' XP للمستوى '+(lv+1)+' · كل يوم مكتمل = '+XPD+' XP';
  chart();
 }
+
 function chart(){
  var d=new Date(),y=d.getFullYear(),m=d.getMonth(),N=new Date(y,m+1,0).getDate(),td=d.getDate();
  var pad=function(n){return(n<10?'0':'')+n},pre=y+'-'+pad(m+1)+'-';
@@ -60,18 +96,23 @@ function chart(){
  var st='';for(i=1;i<=N;i++)st+='<div class="cell'+(done[i-1]?' on':'')+(miss[i-1]?' miss':'')+(i===td?' today':'')+'">'+i+'</div>';
  $('strip').innerHTML=st;
 }
+
 function add(){
  var v=$('inp').value.trim();if(!v)return;
  S.tasks.push({id:S.nid++,t:v,d:false});if(S.counted){delete S.days[today()];S.xp=Math.max(0,S.xp-XPD)}S.counted=false;$('inp').value='';toast('');save();render();$('inp').focus();
 }
+
 $('addb').onclick=add;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
 $('newday').onclick=function(){S.tasks.forEach(function(x){x.d=false});if(S.counted){delete S.days[today()];S.xp=Math.max(0,S.xp-XPD)}S.counted=false;toast('يوم جديد، بالتوفيق!');save();render()};
+
 render();
+loadFromCloud();
+
 /* ===== إشعارات اليوم ===== */
-var NOTIFY_HOUR = 17;   // الساعة اللي يفكّرك فيها لو لسه مخلصتش (21 = 9 بالليل)
-var MSG_LATE = 'مهام اليوم يا علق';   // اكتب رسالتك هنا
-var MSG_DONE = 'مبروك خلصت يوم لسه فاضل قدم بس عاش يا علق';                 // ورسالة الإنجاز هنا
+var NOTIFY_HOUR = 17;
+var MSG_LATE = 'مهام اليوم يا علق';
+var MSG_DONE = 'مبروك خلصت يوم لسه فاضل قدم بس عاش يا علق';
 
 function notify(title, body){
   try{
@@ -79,10 +120,9 @@ function notify(title, body){
       new Notification(title, {body: body});
     }
   }catch(e){}
-  toast(body); // تنبيه جوه الصفحة كمان
+  toast(body);
 }
 
-// طلب إذن الإشعارات أول ما تدوس على أي حاجة في الصفحة
 document.addEventListener('click', function askPerm(){
   if('Notification' in window && Notification.permission === 'default'){
     try{ Notification.requestPermission(); }catch(e){}
@@ -90,7 +130,6 @@ document.addEventListener('click', function askPerm(){
   document.removeEventListener('click', askPerm);
 });
 
-// إشعار "خلصت كل اللي عليك" — بيلف حوالين check الأصلية
 var _check = check;
 check = function(){
   var was = S.counted;
@@ -98,13 +137,12 @@ check = function(){
   if(!was && S.counted) notify('مهام اليوم ✅', MSG_DONE);
 };
 
-// إشعار آخر اليوم لو في تمارين ناقصة
 function lateCheck(){
   if(!S.tasks.length) return;
   var all = S.tasks.every(function(x){ return x.d; });
   if(all) return;
   if(new Date().getHours() < NOTIFY_HOUR) return;
-  if(S.nlast === today()) return;            // مرة واحدة في اليوم
+  if(S.nlast === today()) return;
   S.nlast = today(); save();
   var left = S.tasks.filter(function(x){ return !x.d; }).length;
   notify('فاضلة ' + left + ' مهمة', MSG_LATE);
