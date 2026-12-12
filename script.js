@@ -13,7 +13,7 @@ function check(){
  if(!all&&S.counted){S.counted=false;delete S.days[today()];S.xp=Math.max(0,S.xp-XPD);toast('رجع اليوم غير مكتمل')}
  if(all&&!S.counted){
   S.counted=true;S.days[today()]=1;S.xp+=XPD;
-  toast('أحسنت! أكملت تمارين اليوم +'+XPD+' XP');
+  toast('أحسنت! أكملت المهام اليوم +'+XPD+' XP');
  }
 }
 function render(){
