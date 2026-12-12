@@ -30,7 +30,7 @@ function render(){
   li.appendChild(lb);li.appendChild(d);l.appendChild(li);
  });
  var dn=S.tasks.filter(function(x){return x.d}).length;
- $('count').textContent=S.tasks.length?('تم '+dn+' من '+S.tasks.length):'إضافة أول تمرين';
+ $('count').textContent=S.tasks.length?('تم '+dn+' من '+S.tasks.length):'إضافة أول مهمة';
  var lv=Math.floor(S.xp/PER)+1,into=S.xp%PER;
  $('lnum').textContent=lv;$('lxp').textContent=into+' / '+PER+' XP';
  $('lfill').style.width=(into/PER*100)+'%';$('lbar').setAttribute('aria-valuenow',into);
