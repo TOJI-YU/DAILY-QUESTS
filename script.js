@@ -13,7 +13,7 @@ function check(){
  if(!all&&S.counted){S.counted=false;delete S.days[today()];S.xp=Math.max(0,S.xp-XPD);toast('رجع اليوم غير مكتمل')}
  if(all&&!S.counted){
   S.counted=true;S.days[today()]=1;S.xp+=XPD;
-  toast('أحسنت! أكملت المهام اليوم +'+XPD+' XP');
+  toast('أحسنت! أكملت المهام اليوم ياعلق +'+XPD+' XP');
  }
 }
 function lvInfo(xp){
@@ -21,25 +21,36 @@ function lvInfo(xp){
  while(xp>=need){xp-=need;lv++;need+=100}
  return{lv:lv,into:xp,need:need};
 }
+var shownLv=lvInfo(S.xp).lv;
+function lvCheck(lv){
+ if(lv>shownLv){
+  $('lt').textContent='LEVEL '+lv;
+  $('lu').classList.add('show');
+  setTimeout(function(){$('lu').classList.remove('show')},3000);
+ }
+ shownLv=lv;
+}
+$('lu').onclick=function(){$('lu').classList.remove('show')};
 function render(){
  var l=$('list');l.innerHTML='';
  S.tasks.forEach(function(x){
   var li=document.createElement('li');li.className='row'+(x.d?' done':'');
   var lb=document.createElement('label');
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=x.d;
- cb.onchange=function(){x.d=cb.checked;S.xp=cb.checked?S.xp+XPT:Math.max(0,S.xp-XPT);toast(cb.checked?'+'+XPT+' XP':'');check();save();render()};
+  cb.onchange=function(){x.d=cb.checked;S.xp=cb.checked?S.xp+XPT:Math.max(0,S.xp-XPT);toast(cb.checked?'+'+XPT+' XP':'');check();save();render()};
   var sp=document.createElement('span');sp.textContent=x.t;
   lb.appendChild(cb);lb.appendChild(sp);
   var d=document.createElement('button');d.className='x';d.textContent='×';d.setAttribute('aria-label','حذف '+x.t);
- d.onclick=function(){if(x.d)S.xp=Math.max(0,S.xp-XPT);S.tasks=S.tasks.filter(function(y){return y.id!==x.id});check();save();render()};
+  d.onclick=function(){if(x.d)S.xp=Math.max(0,S.xp-XPT);S.tasks=S.tasks.filter(function(y){return y.id!==x.id});check();save();render()};
   li.appendChild(lb);li.appendChild(d);l.appendChild(li);
  });
  var dn=S.tasks.filter(function(x){return x.d}).length;
  $('count').textContent=S.tasks.length?('تم '+dn+' من '+S.tasks.length):'إضافة أول مهمة';
-var I=lvInfo(S.xp);
-$('lnum').textContent=I.lv;$('lxp').textContent='XP '+I.into+' / '+I.need;
-$('lfill').style.width=(I.into/I.need*100)+'%';$('lbar').setAttribute('aria-valuenow',I.into);$('lbar').setAttribute('aria-valuemax',I.need);
-$('lnote').textContent='باقي '+(I.need-I.into)+' XP للمستوى '+(I.lv+1)+' · كل مهمة = '+XPT+' XP · بونص إنهاء اليوم = '+XPD+' XP';
+ var I=lvInfo(S.xp);
+ lvCheck(I.lv);
+ $('lnum').textContent=I.lv;$('lxp').textContent='XP '+I.into+' / '+I.need;
+ $('lfill').style.width=(I.into/I.need*100)+'%';$('lbar').setAttribute('aria-valuenow',I.into);$('lbar').setAttribute('aria-valuemax',I.need);
+ $('lnote').textContent='باقي '+(I.need-I.into)+' XP للمستوى '+(I.lv+1)+' · كل مهمة = '+XPT+' XP · بونص إنهاء اليوم = '+XPD+' XP';
  chart();
 }
 function chart(){
@@ -68,16 +79,14 @@ function chart(){
 function add(){
  var v=$('inp').value.trim();if(!v)return;
  S.tasks.push({id:S.nid++,t:v,d:false});$('inp').value='';toast('');save();render();$('inp').focus();
- $('newday').onclick=function(){S.tasks.forEach(function(x){x.d=false});if(S.counted){delete S.days[today()];S.xp=Math.max(0,S.xp-XPD)}S.counted=false;toast('يوم جديد، بالتوفيق!');save();render()};
-
 }
 $('addb').onclick=add;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
 render();
 /* ===== إشعارات اليوم ===== */
-var NOTIFY_HOUR = 17;   // الساعة اللي يفكّرك فيها لو لسه مخلصتش (21 = 9 بالليل)
-var MSG_LATE = 'مهام اليوم يا علق';   // اكتب رسالتك هنا
-var MSG_DONE = 'مبروك خلصت يوم لسه فاضل قدم بس عاش يا علق';                 // ورسالة الإنجاز هنا
+var NOTIFY_HOUR = 17;
+var MSG_LATE = 'مهام اليوم يا علق';
+var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش يا علق';
 
 function notify(title, body){
   try{
@@ -85,10 +94,9 @@ function notify(title, body){
       new Notification(title, {body: body});
     }
   }catch(e){}
-  toast(body); // تنبيه جوه الصفحة كمان
+  toast(body);
 }
 
-// طلب إذن الإشعارات أول ما تدوس على أي حاجة في الصفحة
 document.addEventListener('click', function askPerm(){
   if('Notification' in window && Notification.permission === 'default'){
     try{ Notification.requestPermission(); }catch(e){}
@@ -96,7 +104,6 @@ document.addEventListener('click', function askPerm(){
   document.removeEventListener('click', askPerm);
 });
 
-// إشعار "خلصت كل اللي عليك" — بيلف حوالين check الأصلية
 var _check = check;
 check = function(){
   var was = S.counted;
@@ -104,13 +111,12 @@ check = function(){
   if(!was && S.counted) notify('مهام اليوم ✅', MSG_DONE);
 };
 
-// إشعار آخر اليوم لو في تمارين ناقصة
 function lateCheck(){
   if(!S.tasks.length) return;
   var all = S.tasks.every(function(x){ return x.d; });
   if(all) return;
   if(new Date().getHours() < NOTIFY_HOUR) return;
-  if(S.nlast === today()) return;            // مرة واحدة في اليوم
+  if(S.nlast === today()) return;
   S.nlast = today(); save();
   var left = S.tasks.filter(function(x){ return !x.d; }).length;
   notify('فاضلة ' + left + ' مهمة', MSG_LATE);
