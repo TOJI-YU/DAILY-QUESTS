@@ -1,4 +1,4 @@
-var K='fit-v1',XPD=100,PER=500;
+var K='fit-v1',XPT=20,XPD=50;
 function today(){return new Date().toISOString().slice(0,10)}
 var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4};
 try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -16,25 +16,30 @@ function check(){
   toast('أحسنت! أكملت المهام اليوم +'+XPD+' XP');
  }
 }
+function lvInfo(xp){
+ var lv=1,need=500;
+ while(xp>=need){xp-=need;lv++;need+=100}
+ return{lv:lv,into:xp,need:need};
+}
 function render(){
  var l=$('list');l.innerHTML='';
  S.tasks.forEach(function(x){
   var li=document.createElement('li');li.className='row'+(x.d?' done':'');
   var lb=document.createElement('label');
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=x.d;
-  cb.onchange=function(){x.d=cb.checked;toast('');check();save();render()};
+ cb.onchange=function(){x.d=cb.checked;S.xp=cb.checked?S.xp+XPT:Math.max(0,S.xp-XPT);toast(cb.checked?'+'+XPT+' XP':'');check();save();render()};
   var sp=document.createElement('span');sp.textContent=x.t;
   lb.appendChild(cb);lb.appendChild(sp);
   var d=document.createElement('button');d.className='x';d.textContent='×';d.setAttribute('aria-label','حذف '+x.t);
-  d.onclick=function(){S.tasks=S.tasks.filter(function(y){return y.id!==x.id});save();render()};
+ d.onclick=function(){if(x.d)S.xp=Math.max(0,S.xp-XPT);S.tasks=S.tasks.filter(function(y){return y.id!==x.id});check();save();render()};
   li.appendChild(lb);li.appendChild(d);l.appendChild(li);
  });
  var dn=S.tasks.filter(function(x){return x.d}).length;
  $('count').textContent=S.tasks.length?('تم '+dn+' من '+S.tasks.length):'إضافة أول مهمة';
- var lv=Math.floor(S.xp/PER)+1,into=S.xp%PER;
- $('lnum').textContent=lv;$('lxp').textContent=into+' / '+PER+' XP';
- $('lfill').style.width=(into/PER*100)+'%';$('lbar').setAttribute('aria-valuenow',into);
- $('lnote').textContent='باقي '+(PER-into)+' XP للمستوى '+(lv+1)+' · كل يوم مكتمل = '+XPD+' XP';
+var I=lvInfo(S.xp);
+$('lnum').textContent=I.lv;$('lxp').textContent='XP '+I.into+' / '+I.need;
+$('lfill').style.width=(I.into/I.need*100)+'%';$('lbar').setAttribute('aria-valuenow',I.into);$('lbar').setAttribute('aria-valuemax',I.need);
+$('lnote').textContent='باقي '+(I.need-I.into)+' XP للمستوى '+(I.lv+1)+' · كل مهمة = '+XPT+' XP · بونص إنهاء اليوم = '+XPD+' XP';
  chart();
 }
 function chart(){
