@@ -14,7 +14,7 @@
 <body>
 <main class="wrap">
 <section id="tasks" class="frame" aria-labelledby="t-h">
-<div><img src="icon.png" alt="" width="72" height="72" style="border-radius:16px;display:block;margin-bottom:8px"><h2 id="t-h">مهام اليوم</h2><div class="sub" id="count"></div></div>
+<div><img src="icon.png" alt="" width="72" height="72" style="border-radius:16px;display:block;margin-bottom:8px"><h2 id="t-h">مهام اليوم</h2><div class="sub" id="count"></div><a id="acc" href="auth.html" style="color:var(--gold)">تسجيل الدخول</a></div>
 <div class="add">
 <input id="inp" type="text" placeholder="اكتب مهمة جديده…" aria-label="مهام اليوم" maxlength="60">
 <button class="btn" id="addb">+ إضافة</button>
@@ -42,5 +42,8 @@
 </main>
 <div class="lvup" id="lu"><div><h2>LEVEL UP</h2><p id="lt"></p></div></div>
 <script src="script.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" defer></script>
+<script src="config.js" defer></script>
+<script src="sync.js" defer></script>
 </body>
 </html>

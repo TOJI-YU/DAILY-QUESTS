@@ -1,4 +1,4 @@
-var K='fit-v1',XPT=20,XPD=50;
+var K='fit-v1',XPT=25,XPD=75;
 function pad2(n){return(n<10?'0':'')+n}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4};
@@ -14,7 +14,7 @@ function check(){
  if(!all&&S.counted){S.counted=false;delete S.days[today()];S.xp=Math.max(0,S.xp-XPD);toast('رجع اليوم غير مكتمل')}
  if(all&&!S.counted){
   S.counted=true;S.days[today()]=1;S.xp+=XPD;
-  toast('أحسنت! أكملت المهام اليوم ياعلق +'+XPD+' XP');
+  toast('أحسنت! أكملت المهام اليوم  +'+XPD+' XP');
  }
 }
 function lvInfo(xp){
@@ -89,9 +89,9 @@ $('addb').onclick=add;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
 render();
 /* ===== إشعارات اليوم ===== */
-var NOTIFY_HOUR = 17;
-var MSG_LATE = 'مهام اليوم يا علق';
-var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش يا علق';
+var NOTIFY_HOUR = 21;
+var MSG_LATE = 'مهام اليوم ';
+var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش ';
 
 function notify(title, body){
   function plain(){ try{ new Notification(title, {body: body}); }catch(e){} }

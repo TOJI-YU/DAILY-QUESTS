@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي</title>
+<link rel="stylesheet" href="style.css">
+<style>.box{max-width:420px;margin:40px auto;display:flex;flex-direction:column;gap:14px}.box input{min-height:48px;border-radius:14px;border:1px solid var(--gold);background:#000;color:#fff;padding:0 14px;font:inherit;direction:ltr}a{color:var(--gold)}</style>
+</head>
+<body>
+<main class="box frame">
+<h2>حسابي</h2>
+<input id="em" type="email" placeholder="email" aria-label="الإيميل" autocomplete="email">
+<input id="pw" type="password" placeholder="password" aria-label="كلمة السر" autocomplete="current-password">
+<button class="btn" id="in">تسجيل الدخول</button>
+<button class="btn ghost" id="up">إنشاء حساب جديد</button>
+<div id="msg" class="sub" role="status"></div>
+<a href="./">رجوع للمهام</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+function msg(t){$('msg').textContent=t}
+var db;
+try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){msg('راجع config.js')}
+async function go(isNew){
+  var email=$('em').value.trim(), password=$('pw').value;
+  if(!email||password.length<6){msg('اكتب الإيميل وكلمة سر 6 حروف على الأقل');return}
+  msg('لحظة...');
+  try{
+    var r=isNew
+      ? await db.auth.signUp({email:email,password:password,options:{emailRedirectTo:new URL('./',location.href).href}})
+      : await db.auth.signInWithPassword({email:email,password:password});
+    if(r.error){msg('حصلت مشكلة: '+r.error.message);return}
+    if(r.data.session) location.href='./';
+    else msg('راجع إيميلك ودوس على رابط التأكيد');
+  }catch(e){msg('مفيش اتصال، أو config.js فيه غلط')}
+}
+$('in').onclick=function(){go(false)};
+$('up').onclick=function(){go(true)};
+</script>
+</body>
+</html>
