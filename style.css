@@ -39,3 +39,4 @@ svg{width:100%;height:auto;display:block;direction:ltr}
 .lvup h2{letter-spacing:.3em;color:#FFD700;text-shadow:0 0 16px #D4AF37}
 .lvup p{margin-top:12px;color:#B8B8B8}
 @keyframes fl{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
+.times{display:flex;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:15px}.times input{min-height:44px;border-radius:10px;border:1px solid var(--gold);background:#000;color:var(--ink);padding:0 8px;font:inherit}

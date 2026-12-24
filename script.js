@@ -1,5 +1,6 @@
 var K='fit-v1',XPT=20,XPD=50;
-function today(){return new Date().toISOString().slice(0,10)}
+function pad2(n){return(n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4};
 try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(!S.v){S.tasks=[];S.counted=false;S.v=2}
@@ -38,11 +39,13 @@ function render(){
   var lb=document.createElement('label');
   var cb=document.createElement('input');cb.type='checkbox';cb.checked=x.d;
   cb.onchange=function(){x.d=cb.checked;S.xp=cb.checked?S.xp+XPT:Math.max(0,S.xp-XPT);toast(cb.checked?'+'+XPT+' XP':'');check();save();render()};
-  var sp=document.createElement('span');sp.textContent=x.t;
+  var sp=document.createElement('span');sp.textContent=x.t+(x.s?' ('+x.s+(x.e?' - '+x.e:'')+')':'');
   lb.appendChild(cb);lb.appendChild(sp);
   var d=document.createElement('button');d.className='x';d.textContent='×';d.setAttribute('aria-label','حذف '+x.t);
   d.onclick=function(){if(x.d)S.xp=Math.max(0,S.xp-XPT);S.tasks=S.tasks.filter(function(y){return y.id!==x.id});check();save();render()};
-  li.appendChild(lb);li.appendChild(d);l.appendChild(li);
+  li.appendChild(lb);
+  if(x.s){var cal=document.createElement('button');cal.className='x';cal.textContent='📅';cal.setAttribute('aria-label','إضافة للتقويم '+x.t);cal.onclick=function(){toCalendar(x)};li.appendChild(cal)}
+  li.appendChild(d);l.appendChild(li);
  });
  var dn=S.tasks.filter(function(x){return x.d}).length;
  $('count').textContent=S.tasks.length?('تم '+dn+' من '+S.tasks.length):'إضافة أول مهمة';
@@ -78,7 +81,9 @@ function chart(){
 }
 function add(){
  var v=$('inp').value.trim();if(!v)return;
- S.tasks.push({id:S.nid++,t:v,d:false});$('inp').value='';toast('');save();render();$('inp').focus();
+ var s=$('ts').value,e=$('te').value;
+ if(e&&!s){toast('حط وقت البداية الأول');return}
+ S.tasks.push({id:S.nid++,t:v,d:false,s:s,e:e});$('inp').value=$('ts').value=$('te').value='';toast('');check();save();render();$('inp').focus();
 }
 $('addb').onclick=add;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
@@ -123,3 +128,38 @@ function lateCheck(){
 }
 lateCheck();
 setInterval(lateCheck, 30000);
+/* ===== مواعيد المهام ===== */
+function due(time){
+  if(!time) return false;
+  var n=new Date(), p=time.split(':');
+  var diff=n.getHours()*60+n.getMinutes()-(+p[0]*60+ +p[1]);
+  return diff>=0 && diff<10;
+}
+function timeCheck(){
+  if(S.date!==today()){ location.reload(); return; }
+  S.tasks.forEach(function(x){
+    if(x.d) return;
+    if(due(x.s) && x.ns!==today()){ x.ns=today(); save(); notify('جه وقت المهمة ⏰', x.t); }
+    if(due(x.e) && x.ne!==today()){ x.ne=today(); save(); notify('وقت المهمة خلص', x.t); }
+  });
+}
+timeCheck();
+setInterval(timeCheck, 15000);
+
+/* ملف تقويم: تكرار يومي مع تنبيه، بيشتغل والموقع مقفول */
+function toCalendar(x){
+  function stamp(date,time){ return date.replace(/-/g,'')+'T'+time.replace(':','')+'00'; }
+  var day=today(), endDay=day, end=x.e||x.s;
+  if(end<x.s){ var d=new Date(); d.setDate(d.getDate()+1); endDay=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  var title=x.t.replace(/([\\;,])/g,'\\$1');
+  var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//daily-quests//AR','BEGIN:VEVENT',
+    'UID:task-'+x.id+'-'+Date.now()+'@daily-quests',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),
+    'DTSTART:'+stamp(day,x.s),'DTEND:'+stamp(endDay,end),'RRULE:FREQ=DAILY','SUMMARY:'+title,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  a.download='task-'+x.id+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+}
