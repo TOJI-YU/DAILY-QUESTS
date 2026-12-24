@@ -94,11 +94,14 @@ var MSG_LATE = 'مهام اليوم يا علق';
 var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش يا علق';
 
 function notify(title, body){
-  try{
-    if('Notification' in window && Notification.permission === 'granted'){
-      new Notification(title, {body: body});
-    }
-  }catch(e){}
+  function plain(){ try{ new Notification(title, {body: body}); }catch(e){} }
+  if('Notification' in window && Notification.permission === 'granted'){
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistration().then(function(r){
+        if(r) r.showNotification(title, {body: body, icon: 'icon-192.png'}).catch(plain); else plain();
+      }).catch(plain);
+    } else plain();
+  }
   toast(body);
 }
 
@@ -163,3 +166,5 @@ function toCalendar(x){
   a.download='task-'+x.id+'.ics';
   document.body.appendChild(a); a.click(); a.remove();
 }
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
