@@ -1,20 +1,4 @@
-// DAILY QUESTS - Supabase cloud persistence
-(async function(){
-  const DB = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const {data: sessionData, error: sessionError} = await DB.auth.getSession();
-  if(sessionError) throw sessionError;
-  const USER = sessionData.session && sessionData.session.user;
-  if(!USER){ window.location.replace('login.html'); return; }
-
-  // Restore this user's saved app state before rendering the original interface.
-  const {data: cloudRow, error: loadError} = await DB
-    .from('user_data').select('data').eq('user_id', USER.id).maybeSingle();
-  if(loadError){ alert('تعذر تحميل بيانات الحساب: '+loadError.message); }
-  if(cloudRow && cloudRow.data){
-    try { localStorage.setItem('fit-v1', JSON.stringify(cloudRow.data)); } catch(e) {}
-  }
-
-var K='fit-v1',XPT=50,XPD=100;
+var K='fit-v1',XPT=20,XPD=50;
 function pad2(n){return(n<10?'0':'')+n}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 var S={tasks:[{id:1,t:'ضغط بنش 4×10',d:false},{id:2,t:'ضغط دمبل مائل 3×12',d:false},{id:3,t:'تفتيح كابل 3×15',d:false}],pts:[0],days:{},xp:0,date:today(),counted:false,nid:4};
@@ -23,26 +7,14 @@ if(!S.v){S.tasks=[];S.counted=false;S.v=2}
 if(!S.start)S.start=Object.keys(S.days).sort()[0]||today();
 if(S.date!==today()){S.tasks.forEach(function(x){x.d=false});S.date=today();S.counted=false}
 var $=function(i){return document.getElementById(i)};
-var cloudSaveTimer=null;
-function save(){
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(async function(){
-    var result=await DB.from('user_data').upsert({
-      user_id: USER.id,
-      data: S,
-      updated_at: new Date().toISOString()
-    }, {onConflict:'user_id'});
-    if(result.error) toast('تعذر حفظ البيانات سحابيًا: '+result.error.message);
-  },500);
-}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function toast(m){$('toast').textContent=m}
 function check(){
  var all=S.tasks.length&&S.tasks.every(function(x){return x.d});
  if(!all&&S.counted){S.counted=false;delete S.days[today()];S.xp=Math.max(0,S.xp-XPD);toast('رجع اليوم غير مكتمل')}
  if(all&&!S.counted){
   S.counted=true;S.days[today()]=1;S.xp+=XPD;
-  toast('أحسنت! أكملت المهام اليوم  +'+XPD+' XP');
+  toast('أحسنت! أكملت المهام اليوم ياعلق +'+XPD+' XP');
  }
 }
 function lvInfo(xp){
@@ -117,9 +89,9 @@ $('addb').onclick=add;
 $('inp').addEventListener('keydown',function(e){if(e.key==='Enter')add()});
 render();
 /* ===== إشعارات اليوم ===== */
-var NOTIFY_HOUR = 20;
-var MSG_LATE = 'مهام اليوم ';
-var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش ';
+var NOTIFY_HOUR = 17;
+var MSG_LATE = 'مهام اليوم يا علق';
+var MSG_DONE = 'مبروك خلصت يوم لسه فاضل كتير بس عاش يا علق';
 
 function notify(title, body){
   function plain(){ try{ new Notification(title, {body: body}); }catch(e){} }
@@ -196,17 +168,3 @@ function toCalendar(x){
 }
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
-
-  // Logout button is added to the original page without changing its layout.
-  var logoutButton=document.getElementById('logout');
-  if(logoutButton){
-    logoutButton.addEventListener('click', async function(){
-      var result=await DB.auth.signOut();
-      if(result.error){ toast('تعذر تسجيل الخروج: '+result.error.message); return; }
-      window.location.replace('login.html');
-    });
-  }
-})().catch(function(error){
-  console.error(error);
-  alert('حدث خطأ في تشغيل DAILY QUESTS: '+(error.message||error));
-});
