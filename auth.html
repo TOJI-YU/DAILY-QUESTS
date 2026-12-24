@@ -23,7 +23,10 @@
 var $=function(i){return document.getElementById(i)};
 function msg(t){$('msg').textContent=t}
 var db;
-try{db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){msg('راجع config.js')}
+try{
+  if(!/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(SUPABASE_URL)||/^http|KEY/.test(SUPABASE_KEY)) throw 0;
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}catch(e){ msg('بيانات Supabase في config.js غلط أو المكتبة محملتش'); $('in').disabled=$('up').disabled=true; }
 async function go(isNew){
   var email=$('em').value.trim(), password=$('pw').value;
   if(!email||password.length<6){msg('اكتب الإيميل وكلمة سر 6 حروف على الأقل');return}
