@@ -1,13 +1,20 @@
-ملفات موقع مهام اليوم بعد ربطه بـ Supabase
+DAILY QUESTS - التعديل المطلوب فقط
 
-1) شغّل supabase.sql في SQL Editor.
-2) افتح supabase-config.js وضع Project URL و Publishable/anon key.
-3) ارفع كل الملفات في نفس مجلد الموقع/المستودع.
-4) افتح login.html لإنشاء حساب أو تسجيل الدخول. بعد الدخول ينتقل المستخدم إلى index.html.
+- تم الحفاظ على HTML/CSS وتصميم الصفحة الأصلية.
+- تمت إضافة صفحة login.html لإنشاء حساب بالاسم والبريد وكلمة المرور وتسجيل الدخول.
+- تمت إضافة حفظ حالة التطبيق الأصلية (المهام والتقدم وXP والأيام) في Supabase لكل مستخدم.
+- تمت إضافة زر تسجيل الخروج.
+- لم نضف نظام مهام أو تقدم جديدًا.
 
-مهم:
-- لا تضع service_role key في ملفات الموقع. استخدم Publishable key أو anon public key فقط.
-- فعّل Email provider من Authentication > Sign In / Providers.
-- إذا كان تأكيد البريد مفعّلًا، سيحتاج المستخدم إلى تأكيد بريده قبل تسجيل الدخول.
-- يتم حفظ حالة التطبيق كاملة (المهام والتقدم وXP وسجل الأيام) في عمود JSON لكل مستخدم.
-- إذا كان لديك بيانات قديمة محفوظة محليًا على نفس المتصفح، يحاول الكود تحميلها أول مرة عند عدم وجود سجل سحابي للمستخدم.
+التشغيل:
+1) شغّل supabase.sql مرة واحدة في Supabase SQL Editor.
+2) ضع Project URL وPublishable key في supabase-config.js.
+3) ارفع كل الملفات إلى جذر مستودع DAILY-QUESTS على GitHub Pages.
+4) افتح https://toji-yu.github.io/DAILY-QUESTS/login.html
+
+Supabase:
+- Authentication > Sign In / Providers > Email: فعّل Email.
+- Authentication > URL Configuration:
+  Site URL: https://toji-yu.github.io/DAILY-QUESTS/
+  Redirect URL: https://toji-yu.github.io/DAILY-QUESTS/**
+- لا تستخدم Secret key أو service_role في ملفات المتصفح.

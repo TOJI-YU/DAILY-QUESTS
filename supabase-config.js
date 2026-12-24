@@ -1,4 +1,6 @@
-// ضع بيانات مشروعك من Supabase هنا.
-// Project Settings > API: Project URL و Publishable key (أو anon public key).
-const SUPABASE_URL = 'https://toji-yu.github.io/DAILY-QUESTS/';
-const SUPABASE_ANON_KEY = 'sb_publishable_QUVc1P5eghne8qFyKDD6fg_2g_P1lzM';
+// DAILY QUESTS - Supabase connection
+// Project URL: Supabase > Settings > Data API
+// Publishable key: Supabase > Settings > API Keys
+// Never put a Secret key / service_role key in a browser app.
+const SUPABASE_URL = 'PASTE_YOUR_PROJECT_URL_HERE';
+const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE';

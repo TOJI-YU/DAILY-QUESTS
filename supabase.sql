@@ -1,4 +1,4 @@
--- شغّل هذا مرة واحدة في Supabase > SQL Editor
+-- شغّل هذا الكود مرة واحدة في Supabase > SQL Editor
 create table if not exists public.user_data (
   user_id uuid primary key references auth.users(id) on delete cascade,
   data jsonb not null default '{}'::jsonb,
